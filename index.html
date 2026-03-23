@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Proyectos de Innovación 2026 - ISFODOSU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --isf-blue: #003366; --isf-gold: #C5A059; --isf-light-gray: #F8FAFC; }
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: var(--isf-light-gray); }
+        .bg-isf-blue { background-color: var(--isf-blue); }
+        .text-isf-blue { color: var(--isf-blue); }
+        .bg-isf-gold { background-color: var(--isf-gold); }
+        .tab-active { background-color: var(--isf-blue); color: white; border-color: var(--isf-blue); }
+        .project-card { transition: all 0.3s ease; border: 1px solid #e2e8f0; display: flex; flex-direction: column; height: 100%; background: white; border-radius: 0.75rem; overflow: hidden; }
+        .project-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-color: var(--isf-gold); }
+        .section-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--isf-gold); margin-bottom: 0.25rem; display: block; }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-isf-blue text-white py-10 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-center md:text-left">
+                <h1 class="text-3xl font-black mb-1">Catálogo de Proyectos de <span class="text-isf-gold">Innovación 2026</span></h1>
+                <p class="text-blue-100 opacity-80 text-sm">ISFODOSU - Plan Estratégico Institucional</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="secureAction('form')" class="bg-isf-gold hover:bg-amber-600 px-5 py-2.5 rounded-lg text-xs font-bold transition-all uppercase text-white shadow-md">
+                    <i class="fas fa-plus mr-2"></i> Nuevo Proyecto
+                </button>
+                <button onclick="secureAction('admin')" class="bg-white/10 hover:bg-white/20 px-5 py-2.5 rounded-lg text-xs font-bold transition-all uppercase border border-white/20">
+                    <i class="fas fa-database mr-2"></i> Datos
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Modal de Contraseña -->
+    <div id="auth-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/90 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-sm text-center">
+            <div class="w-14 h-14 bg-isf-blue/10 text-isf-blue rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-lock text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-isf-blue mb-1">Acceso de Administración</h3>
+            <p class="text-slate-500 text-[10px] mb-6 uppercase tracking-wider">Ingrese su contraseña</p>
+            <input type="password" id="auth-pass" class="w-full p-3 bg-slate-100 border border-slate-200 rounded-lg mb-4 text-center outline-none focus:ring-2 focus:ring-isf-gold" placeholder="••••••••">
+            <div class="flex gap-2">
+                <button onclick="closeAuth()" class="flex-1 py-2.5 text-slate-400 font-bold text-xs uppercase">Cancelar</button>
+                <button onclick="verifyAuth()" class="flex-1 py-2.5 bg-isf-blue text-white rounded-lg font-bold text-xs uppercase">Validar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <section id="admin-panel" class="hidden bg-slate-100 border-b border-slate-300 p-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-center mb-4 text-isf-blue">
+                <h2 class="text-lg font-bold">Consolidado de Datos</h2>
+                <button onclick="toggleAdmin()" class="text-slate-400 hover:text-red-500"><i class="fas fa-times"></i></button>
+            </div>
+            <textarea id="output-code" readonly class="w-full h-64 bg-slate-900 text-emerald-400 p-4 rounded-lg font-mono text-xs resize-none"></textarea>
+        </div>
+    </section>
+
+    <!-- Formulario -->
+    <section id="project-form-section" class="hidden bg-white border-b border-slate-200 p-8 animate-fade-in">
+        <div class="max-w-5xl mx-auto">
+            <h2 id="form-title" class="text-2xl font-black text-isf-blue mb-6">Registrar Nuevo Proyecto</h2>
+            <form id="project-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <input type="hidden" id="f-id">
+                
+                <div class="lg:col-span-2">
+                    <label class="section-label">Nombre del Proyecto</label>
+                    <input type="text" id="f-nombre" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-isf-gold">
+                </div>
+                <div>
+                    <label class="section-label">Líder del Proyecto</label>
+                    <input type="text" id="f-lider" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-isf-gold">
+                </div>
+
+                <div>
+                    <label class="section-label">Presupuesto (RD$)</label>
+                    <input type="text" id="f-presupuesto" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-isf-gold">
+                </div>
+                <div>
+                    <label class="section-label">Recintos (Ctrl+Click para varios)</label>
+                    <select id="f-recinto" multiple required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-isf-gold h-32">
+                        <option value="Rectoría">Rectoría</option>
+                        <option value="Félix Evaristo Mejía (FEM)">Félix Evaristo Mejía (FEM)</option>
+                        <option value="Eugenio María de Hostos (EMH)">Eugenio María de Hostos (EMH)</option>
+                        <option value="Juan Vicente Moscoso (JVM)">Juan Vicente Moscoso (JVM)</option>
+                        <option value="Emilio Prud'Homme (EPH)">Emilio Prud'Homme (EPH)</option>
+                        <option value="Luís Napoleón Núñez Molina (LNNM)">Luís Napoleón Núñez Molina (LNNM)</option>
+                        <option value="Urania Montás (UM)">Urania Montás (UM)</option>
+                        <option value="Institucional">Institucional (Todos)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="section-label">Ejes Estratégicos (Ctrl+Click para varios)</label>
+                    <select id="f-eje" multiple required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-isf-gold h-32">
+                        <option value="1">Eje 1: Calidad Académica</option>
+                        <option value="2">Eje 2: Investigación y Extensión</option>
+                        <option value="3">Eje 3: Fortalecimiento de la Gestión</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="section-label">Descripción Completa</label>
+                    <textarea id="f-descripcion" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg h-24 outline-none focus:border-isf-gold"></textarea>
+                </div>
+
+                <div>
+                    <label class="section-label">Problema</label>
+                    <textarea id="f-problema" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg h-24 outline-none focus:border-isf-gold"></textarea>
+                </div>
+                <div>
+                    <label class="section-label">Solución / Propuesta de Valor</label>
+                    <textarea id="f-solucion" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg h-24 outline-none focus:border-isf-gold"></textarea>
+                </div>
+                <div>
+                    <label class="section-label">Metodología</label>
+                    <textarea id="f-metodologia" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg h-24 outline-none focus:border-isf-gold"></textarea>
+                </div>
+
+                <div>
+                    <label class="section-label">Involucrados</label>
+                    <textarea id="f-involucrados" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg h-24 outline-none focus:border-isf-gold"></textarea>
+                </div>
+                <div>
+                    <label class="section-label">Métricas de Éxito (KPIs)</label>
+                    <textarea id="f-kpis" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg h-24 outline-none focus:border-isf-gold"></textarea>
+                </div>
+                <div>
+                    <label class="section-label">Entregables</label>
+                    <textarea id="f-entregables" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg h-24 outline-none focus:border-isf-gold"></textarea>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="section-label">Cronograma</label>
+                    <input type="text" id="f-cronograma" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-isf-gold" placeholder="Ej: Enero - Diciembre 2026">
+                </div>
+
+                <div class="lg:col-span-3 flex justify-between items-center pt-6 border-t mt-4">
+                    <button type="button" id="btn-delete" onclick="confirmDelete()" class="hidden px-6 py-3 bg-red-50 text-red-600 rounded-lg font-bold uppercase text-[10px] hover:bg-red-100 transition-colors">
+                        <i class="fas fa-trash mr-2"></i> Eliminar Proyecto
+                    </button>
+                    <div class="flex gap-3 ml-auto">
+                        <button type="button" onclick="toggleForm()" class="px-6 py-2 text-slate-500 font-bold uppercase text-xs">Cerrar</button>
+                        <button type="submit" class="px-8 py-3 bg-isf-blue text-white rounded-lg font-bold uppercase text-xs shadow-lg">Guardar Proyecto</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-40 bg-white shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex gap-2 overflow-x-auto hide-scroll">
+            <button onclick="showPresentation()" id="btn-intro" class="px-5 py-2 rounded-full text-xs font-bold transition-all border border-slate-200 text-slate-500 hover:bg-slate-50 shrink-0">Portada</button>
+            <button onclick="filter('all')" id="btn-all" class="px-5 py-2 rounded-full text-xs font-bold transition-all border border-transparent shrink-0">Todos</button>
+            <button onclick="filter('1')" id="btn-1" class="px-5 py-2 rounded-full text-xs font-bold transition-all border border-slate-200 text-slate-500 hover:bg-slate-50 shrink-0">Eje 1</button>
+            <button onclick="filter('2')" id="btn-2" class="px-5 py-2 rounded-full text-xs font-bold transition-all border border-slate-200 text-slate-500 hover:bg-slate-50 shrink-0">Eje 2</button>
+            <button onclick="filter('3')" id="btn-3" class="px-5 py-2 rounded-full text-xs font-bold transition-all border border-slate-200 text-slate-500 hover:bg-slate-50 shrink-0">Eje 3</button>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <main id="main-content" class="max-w-7xl mx-auto px-6 py-10 min-h-screen"></main>
+
+    <!-- Modal Detalles -->
+    <div id="modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm p-4 flex items-center justify-center">
+        <div class="bg-white w-full max-w-5xl max-h-[95vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 p-2 bg-slate-100 rounded-full hover:bg-red-50 hover:text-red-500 transition-all">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modal-body" class="p-8 md:p-10 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script>
+        let DATA = [
+            { 
+                id: 1, 
+                eje: "1", 
+                nombre: "Socialización de lectura internacional de tesis y puesta en común (ISFODOSU/UMCE/UPN)", 
+                presupuesto: "0", 
+                recinto: "Rectoría, Emilio Prud'Homme (EPH)", 
+                lider: "Gilberto Cisterna (UMCE), Maribel Núñez (ISFODOSU)", 
+                descripcion: "Este proyecto tiene como propósito la socialización de lectura internacional de tesis y puesta en común (ISFODOSU/UMCE/UPN). Surge en el marco del convenio REDUCAR, donde se establecieron acuerdos de colaboración para la evaluación de Trabajos de Final de Maestría (TFM) a través de medios digitales.",
+                problema: "Los Trabajos de Final de Maestría (TFM) necesitaban una mirada experta internacional.", 
+                solucion: "Aprovechamiento del convenio REDUCAR para evaluación de TFM vía ZOOM.",
+                metodologia: "Evaluación por pares y puesta en común.",
+                involucrados: "ISFODOSU, UMCE, UPN.",
+                kpis: "Calificaciones de defensas públicas.",
+                entregables: "Observaciones expertas.",
+                cronograma: "Octubre - Noviembre 2024"
+            },
+            { 
+                id: 2, 
+                eje: "1, 2", 
+                nombre: "Estrategia de promoción de la producción científica en la Maestría en Educación Física", 
+                presupuesto: "0", 
+                recinto: "Luís Napoleón Núñez Molina (LNNM)", 
+                lider: "División de Postgrado", 
+                descripcion: "El proyecto se fundamenta en la promoción de la producción científica en la Maestría en Educación Física de la Institución Superior de Formación Docente Salomé Ureña (ISFODOSU). El objetivo principal es fortalecer la producción científica de los participantes mediante acompañamiento y asesoría académica.",
+                problema: "Los programas de posgrado requieren fortalecer la producción científica de sus participantes.", 
+                solucion: "Acompañamiento académico orientado a la investigación y asesoría en escritura científica.",
+                metodologia: "Uso de plataformas virtuales institucionales.",
+                involucrados: "Coordinación, investigadores, estudiantes.",
+                kpis: "Número de artículos y participaciones en congresos.",
+                entregables: "Artículos, Ensayos, Ponencias.",
+                cronograma: "POA 2026"
+            },
+            { 
+                id: 3, 
+                eje: "1, 2", 
+                nombre: "Modelo institucional de acompañamiento pedagógico para el fortalecimiento de la práctica docente", 
+                presupuesto: "0", 
+                recinto: "Luís Napoleón Núñez Molina (LNNM)", 
+                lider: "Equipo de Postgrado", 
+                descripcion: "Este proyecto busca establecer un modelo institucional de acompañamiento pedagógico enfocado en el fortalecimiento de la práctica docente de los participantes de los programas de formación docente del ISFODOSU. El acompañamiento se basa en la observación, reflexión y mejora continua del proceso educativo.",
+                problema: "Los programas de formación docente requieren estrategias que fortalezcan la práctica mediante orientación.", 
+                solucion: "Procesos de observación de aula, trabajo colaborativo y actividades reflexivas.",
+                metodologia: "Acompañamiento directo.",
+                involucrados: "Coordinación, docentes facilitadores.",
+                kpis: "Número de docentes que finalizan el proceso.",
+                entregables: "Informes de acompañamiento.",
+                cronograma: "POA 2026"
+            },
+            { 
+                id: 4, 
+                eje: "1, 2", 
+                nombre: "Desarrollo del pensamiento Matemático", 
+                presupuesto: "1200000", 
+                recinto: "Institucional", 
+                lider: "Por asignar", 
+                descripcion: "El proyecto busca elevar las competencias lógico-matemáticas en los estudiantes mediante la creación de entornos de aprendizaje innovadores. Incluye la dotación de recursos específicos y la formación docente en estrategias didácticas para la resolución de problemas.",
+                problema: "Necesidad de fortalecer las competencias lógico-matemáticas en los estudiantes.", 
+                solucion: "Implementación de laboratorios de matemáticas y capacitación docente especializada.",
+                metodologia: "Aprendizaje basado en problemas.",
+                involucrados: "Área de Matemáticas, Vicerrectoría Académica.",
+                kpis: "Índice de aprobación en asignaturas de matemáticas.",
+                entregables: "Guía metodológica.",
+                cronograma: "2026"
+            },
+            { 
+                id: 5, 
+                eje: "1, 3", 
+                nombre: "Elaboración de Polimedia", 
+                presupuesto: "0", 
+                recinto: "Institucional", 
+                lider: "Unidad de Tecnología Educativa", 
+                descripcion: "Iniciativa tecnológica orientada a la producción de recursos didácticos audiovisuales de alta fidelidad. Utiliza la técnica de polimedia para integrar al docente con presentaciones visuales dinámicas, facilitando el aprendizaje autónomo y a distancia.",
+                problema: "Falta de recursos audiovisuales educativos de alta calidad para la modalidad híbrida.", 
+                solucion: "Creación de cápsulas educativas polimedia para asignaturas priorizadas.",
+                metodologia: "Producción audiovisual estandarizada.",
+                involucrados: "Docentes, Técnicos audiovisuales.",
+                kpis: "Cantidad de cápsulas producidas.",
+                entregables: "Repositorio de videos.",
+                cronograma: "2026"
+            },
+            { 
+                id: 6, 
+                eje: "1", 
+                nombre: "Modelo de evaluación de desempeño", 
+                presupuesto: "50000", 
+                recinto: "Rectoría", 
+                lider: "Recursos Humanos", 
+                descripcion: "Actualización integral del sistema de evaluación del desempeño institucional. Se enfoca en definir indicadores claros que permitan medir la eficiencia, la calidad y el cumplimiento de metas tanto para el personal docente como administrativo.",
+                problema: "Necesidad de actualizar los criterios de evaluación del desempeño docente y administrativo.", 
+                solucion: "Diseño de un nuevo sistema de evaluación por competencias y resultados.",
+                metodologia: "Evaluación 360 grados.",
+                involucrados: "Todo el personal.",
+                kpis: "% de evaluaciones completadas a tiempo.",
+                entregables: "Manual de evaluación.",
+                cronograma: "2026"
+            },
+            { 
+                id: 7, 
+                eje: "1", 
+                nombre: "Certificación competencias digitales", 
+                presupuesto: "800000", 
+                recinto: "Institucional", 
+                lider: "Tecnología de la Información", 
+                descripcion: "Proyecto estratégico de capacitación que busca certificar formalmente las habilidades digitales de los colaboradores. El programa cubre desde ofimática básica hasta herramientas avanzadas de gestión colaborativa y seguridad digital.",
+                problema: "Brecha digital detectada en el uso de herramientas de gestión institucional.", 
+                solucion: "Programa integral de certificación en competencias digitales básicas y avanzadas.",
+                metodologia: "E-learning con certificación final.",
+                involucrados: "Personal administrativo y docente.",
+                kpis: "Número de certificados emitidos.",
+                entregables: "Plataforma de capacitación.",
+                cronograma: "2026"
+            },
+            { 
+                id: 8, 
+                eje: "2, 3", 
+                nombre: "Ampliación Territorial para la Educación Permanente", 
+                presupuesto: "0", 
+                recinto: "Urania Montás (UM)", 
+                lider: "Urania Montás", 
+                descripcion: "El proyecto de Ampliación Territorial para la Educación Permanente tiene como objetivo descentralizar la oferta educativa de postgrado, llevando los programas a regiones donde el acceso es limitado. Se basa en el establecimiento de nodos de formación en colaboración con centros educativos regionales.",
+                problema: "Los docentes de otras provincias enfrentan altos costos para acceder a estudios.", 
+                solucion: "Firma de convenios con Distritos Educativos para usar liceos regionales como nodos.",
+                metodologia: "Unidad Móvil de Postgrado.",
+                involucrados: "Recursos Humanos, Vicerrector Ejecutivo.",
+                kpis: "Reducción del tiempo de respuesta.",
+                entregables: "Guía de Funciones.",
+                cronograma: "2026-2"
+            },
+            { 
+                id: 9, 
+                eje: "2", 
+                nombre: "Estrategia neurodidáctica", 
+                presupuesto: "281000", 
+                recinto: "Juan Vicente Moscoso (JVM)", 
+                lider: "Dra. Agueda Maria Peña", 
+                descripcion: "El proyecto consiste en la implementación de una estrategia neurodidáctica para el procesamiento de la información, dirigida a estudiantes y docentes. El enfoque se centra en aplicar los principios de las neurociencias al proceso de enseñanza-aprendizaje para optimizar los resultados educativos.",
+                problema: "Modelos de enseñanza tradicionales que ignoran el procesamiento cerebral.", 
+                solucion: "Capacitación basada en neuroeducación y acompañamiento en aula pública.",
+                metodologia: "Coordinación de 150h y facilitación.",
+                involucrados: "Recinto JVM, Centros públicos.",
+                kpis: "Mejora en procesamiento de información.",
+                entregables: "Artículos científicos.",
+                cronograma: "2027"
+            },
+            { 
+                id: 10, 
+                eje: "2, 3", 
+                nombre: "Observatorio científico", 
+                presupuesto: "689700", 
+                recinto: "Institucional", 
+                lider: "Vicerrectoría de Investigación", 
+                descripcion: "Desarrollo de un centro de gestión de información científica que sistematiza los resultados de las investigaciones del ISFODOSU. Facilita la toma de decisiones basada en evidencia y proyecta el impacto académico de la institución a nivel global.",
+                problema: "Dispersión de la información científica generada por la institución.", 
+                solucion: "Plataforma centralizada para el monitoreo y visibilidad de la producción científica.",
+                metodologia: "Gestión de datos masivos.",
+                involucrados: "Investigadores, Biblioteca.",
+                kpis: "Índice de citación institucional.",
+                entregables: "Dashboard interactivo.",
+                cronograma: "2026"
+            },
+            { 
+                id: 11, 
+                eje: "3", 
+                nombre: "Automatización instrumento evaluación proyectos de extensión", 
+                presupuesto: "0", 
+                recinto: "Rectoría", 
+                lider: "Extensión Institucional", 
+                descripcion: "Optimización tecnológica del flujo de trabajo de la Dirección de Extensión. El proyecto reemplaza la evaluación en papel por un sistema automatizado que permite rastrear el progreso, evaluar el impacto y agilizar los tiempos de aprobación institucional.",
+                problema: "Procesos manuales lentos para la validación de proyectos de extensión.", 
+                solucion: "Digitalización y automatización del flujo de aprobación de proyectos.",
+                metodologia: "Diseño de flujos digitales.",
+                involucrados: "Unidad de Sistemas, Extensión.",
+                kpis: "Tiempo promedio de aprobación.",
+                entregables: "Módulo en sistema interno.",
+                cronograma: "2026"
+            },
+            { 
+                id: 12, 
+                eje: "3", 
+                nombre: "Gestión integral de desechos solidos", 
+                presupuesto: "0", 
+                recinto: "Institucional", 
+                lider: "Servicios Generales", 
+                descripcion: "Programa de sostenibilidad ambiental que establece un ciclo de manejo de residuos en todos los recintos. Incluye la clasificación en origen, alianzas con centros de reciclaje y una campaña educativa permanente sobre el cuidado del medio ambiente.",
+                problema: "Impacto ambiental negativo por manejo inadecuado de residuos.", 
+                solucion: "Implementación de estaciones de reciclaje y programa de concientización.",
+                metodologia: "Economía circular.",
+                involucrados: "Estudiantes, Administrativos.",
+                kpis: "Toneladas de residuos reciclados.",
+                entregables: "Plan de gestión ambiental.",
+                cronograma: "2026"
+            },
+            { 
+                id: 13, 
+                eje: "3", 
+                nombre: "Comité de prevención", 
+                presupuesto: "0", 
+                recinto: "Rectoría", 
+                lider: "Gestión de Riesgos", 
+                descripcion: "Fortalecimiento de la cultura de seguridad institucional mediante la creación y entrenamiento de brigadas especializadas. El proyecto garantiza que cada recinto cuente con un protocolo de acción actualizado y personal capacitado para responder ante emergencias.",
+                problema: "Vulnerabilidad ante desastres naturales o emergencias internas.", 
+                solucion: "Formalización de comités de brigadas y protocolos de emergencia.",
+                metodologia: "Simulacros y capacitaciones.",
+                involucrados: "Defensa Civil, Brigadistas.",
+                kpis: "Tiempo de evacuación.",
+                entregables: "Manual de contingencia.",
+                cronograma: "2026"
+            }
+        ];
+
+        const _k = [73, 115, 115, 117, 49, 50, 51, 52, 64]; 
+        let currentAuthAction = null;
+        let selectedId = null;
+
+        function getTotalBudget() {
+            return DATA.reduce((sum, p) => sum + (parseFloat(p.presupuesto) || 0), 0);
+        }
+
+        function secureAction(type, id = null) {
+            currentAuthAction = type;
+            selectedId = id;
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('auth-pass').focus();
+        }
+
+        function closeAuth() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-pass').value = '';
+        }
+
+        function verifyAuth() {
+            if (document.getElementById('auth-pass').value === String.fromCharCode(..._k)) {
+                if (currentAuthAction === 'admin') toggleAdmin();
+                if (currentAuthAction === 'form') openForm();
+                if (currentAuthAction === 'edit') openForm(selectedId);
+                closeAuth();
+            } else {
+                document.getElementById('auth-pass').classList.add('border-red-500');
+                setTimeout(() => document.getElementById('auth-pass').classList.remove('border-red-500'), 1000);
+            }
+        }
+
+        function toggleAdmin() {
+            const p = document.getElementById('admin-panel');
+            p.classList.toggle('hidden');
+            document.getElementById('output-code').value = JSON.stringify(DATA, null, 4);
+        }
+
+        function toggleForm() { document.getElementById('project-form-section').classList.toggle('hidden'); }
+
+        function openForm(id = null) {
+            const form = document.getElementById('project-form');
+            form.reset();
+            const numId = id ? parseInt(id) : null;
+            document.getElementById('f-id').value = numId || "";
+            document.getElementById('form-title').innerText = numId ? "Modificar Proyecto" : "Nuevo Proyecto";
+            
+            const delBtn = document.getElementById('btn-delete');
+            if (numId) {
+                const p = DATA.find(x => x.id === numId);
+                document.getElementById('f-nombre').value = p.nombre || "";
+                document.getElementById('f-lider').value = p.lider || "";
+                document.getElementById('f-presupuesto').value = p.presupuesto || "";
+                
+                // Recintos
+                const recintosArray = (p.recinto || "").split(',').map(s => s.trim());
+                const recintoSelect = document.getElementById('f-recinto');
+                Array.from(recintoSelect.options).forEach(opt => opt.selected = recintosArray.includes(opt.value));
+                
+                // Ejes
+                const ejesArray = String(p.eje || "").split(',').map(s => s.trim());
+                const ejeSelect = document.getElementById('f-eje');
+                Array.from(ejeSelect.options).forEach(opt => opt.selected = ejesArray.includes(opt.value));
+
+                document.getElementById('f-descripcion').value = p.descripcion || "";
+                document.getElementById('f-problema').value = p.problema || "";
+                document.getElementById('f-solucion').value = p.solucion || "";
+                document.getElementById('f-metodologia').value = p.metodologia || "";
+                document.getElementById('f-involucrados').value = p.involucrados || "";
+                document.getElementById('f-kpis').value = p.kpis || "";
+                document.getElementById('f-entregables').value = p.entregables || "";
+                document.getElementById('f-cronograma').value = p.cronograma || "";
+                
+                delBtn.classList.remove('hidden');
+                closeModal();
+            } else {
+                delBtn.classList.add('hidden');
+            }
+            document.getElementById('project-form-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function confirmDelete() {
+            const id = document.getElementById('f-id').value;
+            if (id && confirm("¿Está seguro de que desea eliminar este proyecto permanentemente?")) {
+                DATA = DATA.filter(x => x.id != id);
+                toggleForm();
+                showPresentation(); // Actualiza la portada para ver el nuevo presupuesto consolidado
+            }
+        }
+
+        document.getElementById('project-form').onsubmit = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('f-id').value;
+            
+            const recintosSelected = Array.from(document.getElementById('f-recinto').selectedOptions).map(o => o.value).join(', ');
+            const ejesSelected = Array.from(document.getElementById('f-eje').selectedOptions).map(o => o.value).join(', ');
+
+            const payload = {
+                id: id ? parseInt(id) : Date.now(),
+                nombre: document.getElementById('f-nombre').value,
+                lider: document.getElementById('f-lider').value,
+                presupuesto: document.getElementById('f-presupuesto').value,
+                recinto: recintosSelected,
+                eje: ejesSelected,
+                descripcion: document.getElementById('f-descripcion').value,
+                problema: document.getElementById('f-problema').value,
+                solucion: document.getElementById('f-solucion').value,
+                metodologia: document.getElementById('f-metodologia').value,
+                involucrados: document.getElementById('f-involucrados').value,
+                kpis: document.getElementById('f-kpis').value,
+                entregables: document.getElementById('f-entregables').value,
+                cronograma: document.getElementById('f-cronograma').value
+            };
+
+            if (id) {
+                const idx = DATA.findIndex(x => x.id == id);
+                DATA[idx] = { ...DATA[idx], ...payload };
+            } else { 
+                DATA.push(payload); 
+            }
+            toggleForm();
+            showPresentation(); // Recalcula presupuesto y muestra portada inmediatamente
+        };
+
+        function filter(eje) {
+            resetNav();
+            const btn = document.getElementById(`btn-${eje === 'all' ? 'all' : eje}`);
+            if (btn) btn.classList.add('tab-active');
+            
+            const items = eje === 'all' ? DATA : DATA.filter(p => {
+                const ejes = String(p.eje).split(',').map(s => s.trim());
+                return ejes.includes(String(eje));
+            });
+            renderGrid(items);
+        }
+
+        function resetNav() { document.querySelectorAll('nav button').forEach(b => b.classList.remove('tab-active')); }
+
+        function renderGrid(items) {
+            const container = document.getElementById('main-content');
+            container.innerHTML = `<div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in"></div>`;
+            const grid = document.getElementById('grid');
+            items.forEach(p => {
+                const presValue = parseFloat(p.presupuesto);
+                let display = (isNaN(presValue) || presValue <= 0) ? (p.id === 1 ? "Convenio REDUCAR" : "Disponibilidad POA 2026") : `RD$ ${presValue.toLocaleString()}`;
+                grid.innerHTML += `
+                    <div class="project-card p-6 cursor-pointer" onclick="openModal(${p.id})">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-[9px] font-black px-2 py-0.5 bg-slate-100 rounded uppercase">EJE ${p.eje}</span>
+                            <span class="text-[9px] font-bold text-isf-gold uppercase truncate ml-2 max-w-[120px]">${p.recinto}</span>
+                        </div>
+                        <h3 class="text-sm font-black text-isf-blue mb-2 leading-snug line-clamp-2 h-10">${p.nombre}</h3>
+                        <div class="mb-4">
+                            <span class="text-[10px] text-slate-400 block uppercase font-medium">Líder</span>
+                            <span class="text-[11px] font-bold text-slate-700 truncate block">${p.lider}</span>
+                        </div>
+                        <div class="pt-3 border-t flex justify-between items-center">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase">Inversión</span>
+                            <span class="text-[11px] font-black text-emerald-600">${display}</span>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function showPresentation() {
+            resetNav();
+            const btnIntro = document.getElementById('btn-intro');
+            if(btnIntro) btnIntro.classList.add('tab-active');
+            
+            // Recálculo dinámico del presupuesto y total de proyectos
+            const totalBudget = getTotalBudget();
+            const totalProjects = DATA.length;
+
+            document.getElementById('main-content').innerHTML = `
+                <div class="max-w-4xl mx-auto animate-fade-in relative">
+                    <!-- Cuadro dinámico con total de proyectos -->
+                    <div class="absolute -top-4 -right-2 md:right-0 bg-white border border-isf-gold/30 shadow-sm px-4 py-2 rounded-lg text-center z-10">
+                        <span class="block text-[9px] font-black text-isf-gold uppercase tracking-tighter">Proyectos</span>
+                        <span class="text-lg font-black text-isf-blue leading-none">${totalProjects}</span>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-12 shadow-xl border border-slate-100 text-center">
+                        <h2 class="text-3xl font-black text-isf-blue mb-8 uppercase tracking-tight">Presupuesto Consolidado</h2>
+                        <div class="p-10 bg-isf-blue text-white rounded-2xl shadow-2xl inline-block w-full max-w-lg mb-10">
+                            <!-- El presupuesto se actualiza aquí cada vez que se llama a esta función -->
+                            <div class="text-5xl font-black text-isf-gold mb-2">RD$ ${totalBudget.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+                            <p class="text-[10px] opacity-60 uppercase tracking-widest font-bold">Consolidado de proyectos registrados</p>
+                        </div>
+                        <button onclick="filter('all')" class="block w-full bg-isf-gold text-white py-4 rounded-xl font-black uppercase text-sm hover:bg-amber-600 transition-all">Explorar Catálogo</button>
+                    </div>
+                </div>`;
+        }
+
+        function openModal(id) {
+            const p = DATA.find(x => x.id === id);
+            if (!p) return;
+            const presValue = parseFloat(p.presupuesto);
+            let display = (isNaN(presValue) || presValue <= 0) ? (p.id === 1 ? "Convenio REDUCAR" : "Disponibilidad POA 2026") : `RD$ ${presValue.toLocaleString()}`;
+
+            document.getElementById('modal-body').innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+                    <div class="md:col-span-4 space-y-8">
+                        <div><span class="section-label">Proyecto</span><h2 class="text-2xl font-black text-isf-blue leading-tight">${p.nombre}</h2></div>
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100 space-y-4 shadow-sm">
+                            <div class="flex justify-between items-center border-b pb-2"><span class="text-[10px] uppercase font-bold text-slate-400">Inversión</span><span class="text-sm font-black text-emerald-600">${display}</span></div>
+                            <div class="flex flex-col border-b pb-2"><span class="text-[10px] uppercase font-bold text-slate-400 mb-1">Recinto(s)</span><span class="text-xs font-bold text-isf-blue">${p.recinto}</span></div>
+                            <div class="flex justify-between items-center"><span class="text-[10px] uppercase font-bold text-slate-400">Ejes Impactados</span><span class="text-xs font-bold text-slate-700">${p.eje}</span></div>
+                        </div>
+                        <button onclick="secureAction('edit', ${p.id})" class="w-full py-4 bg-white border-2 border-isf-gold text-isf-gold rounded-xl font-black uppercase text-xs hover:bg-isf-gold hover:text-white transition-all shadow-sm">
+                            <i class="fas fa-edit mr-2"></i> Editar Ficha
+                        </button>
+                    </div>
+                    <div class="md:col-span-8 space-y-8">
+                        <div><span class="section-label">Descripción del Proyecto</span><p class="text-[13px] text-slate-600 leading-relaxed italic">${p.descripcion || 'Sin descripción detallada disponible.'}</p></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div><span class="section-label">Problema detectado</span><p class="text-xs text-slate-500 leading-relaxed">${p.problema}</p></div>
+                            <div><span class="section-label text-isf-blue">Propuesta de Valor</span><div class="p-4 bg-blue-50/50 rounded-lg border border-blue-100 text-xs text-isf-blue font-medium leading-relaxed">${p.solucion}</div></div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 border-t pt-6">
+                            ${p.metodologia ? `<div><span class="section-label">Metodología</span><p class="text-[11px] text-slate-500 leading-relaxed">${p.metodologia}</p></div>` : ''}
+                            ${p.involucrados ? `<div><span class="section-label">Involucrados</span><p class="text-[11px] text-slate-500 leading-relaxed">${p.involucrados}</p></div>` : ''}
+                            ${p.kpis ? `<div><span class="section-label">Métricas de Éxito (KPIs)</span><p class="text-[11px] text-slate-500 leading-relaxed">${p.kpis}</p></div>` : ''}
+                            ${p.entregables ? `<div><span class="section-label">Entregables</span><p class="text-[11px] text-slate-500 leading-relaxed">${p.entregables}</p></div>` : ''}
+                            ${p.cronograma ? `<div class="md:col-span-2"><span class="section-label">Cronograma</span><p class="text-[11px] text-slate-500 leading-relaxed">${p.cronograma}</p></div>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+        window.onload = showPresentation;
+    </script>
+</body>
+</html>
